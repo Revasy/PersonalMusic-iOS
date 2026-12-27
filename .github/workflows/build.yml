@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   compile:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -99,3 +99,6 @@ jobs:
           path: PersonalMusic.ipa
           retention-days: 7
           if-no-files-found: error
+      - name: Check Dalga result
+        if: always() && steps.dalga.outcome == 'failure'
+        run: exit 1
