@@ -13,7 +13,7 @@ permissions:
 jobs:
   compile:
     runs-on: macos-15-intel
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,7 +46,13 @@ jobs:
           path: theos
       - name: Prepare toolchain
         run: |
-          brew install make ldid
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          export HOMEBREW_NO_INSTALL_UPGRADE=1
+          export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+          brew install make ldid || { command -v ldid && command -v gmake || exit 1; }
+          gmake --version
+          command -v ldid
+          otool -L "$(command -v ldid)"
           echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
           echo "THEOS=$PWD/theos" >> "$GITHUB_ENV"
           git clone --quiet -n --depth=1 --filter=tree:0 https://github.com/theos/sdks.git
